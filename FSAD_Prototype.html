@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElevateHub | Online Mentorship</title>
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- FontAwesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        // Tailwind Configuration for brand colors and dark mode
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#2563eb', // Blue-600
+                        secondary: '#4f46e5', // Indigo-600
+                    }
+                }
+            }
+        }
+
+        // Check initial dark mode preference before page load to prevent flashing
+        if (localStorage.theme === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark')
+        } else {
+            document.documentElement.classList.remove('dark')
+        }
+    </script>
+    <style>
+        /* Smooth scrolling and basic cleanups */
+        html { scroll-behavior: smooth; }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            background-color: #f8fafc; 
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .dark body {
+            background-color: #0f172a; /* slate-900 */
+        }
+        .page-section { display: none; animation: fadeIn 0.4s; }
+        .page-section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        
+        /* Smooth transition for all background and text colors */
+        *, ::before, ::after {
+            border-color: rgba(203, 213, 225, 0.2); /* Default subtle border transition */
+        }
+    </style>
+</head>
+<body class="text-slate-800 dark:text-slate-200 antialiased min-h-screen flex flex-col transition-colors duration-300">
+
+    <!-- NAVIGATION BAR (Glassmorphism effect) -->
+    <nav class="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md shadow-sm border-b border-slate-200 dark:border-slate-800 sticky top-0 z-50 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <!-- Logo -->
+                <div class="flex items-center cursor-pointer group" onclick="navigateTo('home')">
+                    <i class="fa-solid fa-rocket text-primary text-2xl mr-2 group-hover:-translate-y-1 transition-transform"></i>
+                    <span class="font-bold text-xl tracking-tight text-slate-900 dark:text-white">Elevate<span class="text-primary">Hub</span></span>
+                </div>
+                
+                <div class="flex items-center space-x-3 sm:space-x-4">
+                    <!-- Dark Mode Toggle -->
+                    <button onclick="toggleDarkMode()" class="text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-primary transition p-2 rounded-full hover:bg-slate-100 dark:hover:bg-slate-800">
+                        <i id="theme-icon" class="fa-solid fa-moon text-lg"></i>
+                    </button>
+
+                    <!-- Right Side Menu -->
+                    <div class="flex items-center space-x-4" id="nav-guest">
+                        <button onclick="navigateTo('login')" class="text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary font-medium transition">Log in</button>
+                        <button onclick="navigateTo('register')" class="bg-primary hover:bg-blue-700 text-white px-4 py-2 sm:px-5 sm:py-2 rounded-lg font-medium transition shadow-sm hover:shadow-primary/30">Get Started</button>
+                    </div>
+                    
+                    <!-- Logged In Menu (Hidden by default) -->
+                    <div class="flex items-center space-x-3 sm:space-x-4 hidden" id="nav-user">
+                        <button onclick="navigateToUserDashboard()" class="text-slate-600 dark:text-slate-300 hover:text-primary dark:hover:text-primary font-medium transition"><i class="fa-solid fa-chart-line mr-1"></i> <span class="hidden sm:inline">Dashboard</span></button>
+                        <div class="h-8 w-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 flex items-center justify-center text-primary dark:text-indigo-300 font-bold border border-indigo-200 dark:border-indigo-700 shadow-sm">U</div>
+                        <button onclick="logout()" class="text-red-500 hover:text-red-700 dark:text-red-400 dark:hover:text-red-300 font-medium transition text-sm">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT AREA -->
+    <main class="flex-grow">
+
+        <!-- 1. HOME PAGE -->
+        <section id="home" class="page-section active">
+            <!-- Hero Section -->
+            <div class="bg-gradient-to-br from-slate-900 to-primary dark:from-slate-950 dark:to-slate-900 text-white py-20 lg:py-32 overflow-hidden relative border-b border-slate-800">
+                <!-- Decorative background elements -->
+                <div class="absolute top-0 left-0 w-full h-full overflow-hidden z-0 opacity-20 pointer-events-none">
+                    <div class="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-blue-500 blur-3xl"></div>
+                    <div class="absolute bottom-0 right-0 w-96 h-96 rounded-full bg-indigo-500 blur-3xl"></div>
+                </div>
+
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+                    <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight mb-6">
+                        Accelerate Your Career with <br class="hidden md:block"> Expert Mentorship
+                    </h1>
+                    <p class="text-lg md:text-xl text-blue-100 dark:text-slate-300 mb-10 max-w-2xl mx-auto">
+                        Connect with industry leaders, schedule 1-on-1 coaching sessions, and track your professional growth all in one place.
+                    </p>
+                    <div class="flex flex-col sm:flex-row justify-center gap-4">
+                        <button onclick="navigateTo('register')" class="bg-white text-primary hover:bg-slate-50 px-8 py-3 rounded-lg font-bold text-lg shadow-[0_0_20px_rgba(255,255,255,0.3)] hover:shadow-[0_0_25px_rgba(255,255,255,0.5)] transition transform hover:-translate-y-1">Find a Mentor</button>
+                        <button onclick="navigateTo('register')" class="bg-transparent border border-white/30 hover:bg-white/10 text-white px-8 py-3 rounded-lg font-bold text-lg transition">Become a Mentor</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Features Section -->
+            <div class="py-20 bg-white dark:bg-slate-900 transition-colors duration-300">
+                <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div class="text-center mb-16">
+                        <h2 class="text-3xl font-bold text-slate-900 dark:text-white">Why choose ElevateHub?</h2>
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-10">
+                        <div class="bg-slate-50 dark:bg-slate-800 p-8 rounded-2xl border border-slate-100 dark:border-slate-700 text-center shadow-sm group hover:shadow-xl dark:hover:shadow-primary/10 hover:-translate-y-2 hover:border-blue-200 dark:hover:border-primary/50 transition-all duration-300 cursor-pointer">
+                            <div class="bg-blue-100 dark:bg-blue-900/30 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-primary transition-colors duration-300">
+                                <i class="fa-solid fa-user-check text-2xl text-primary dark:text-blue-400 group-hover:text-white transition-colors duration-300"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-blue-400 transition-colors duration-300">Smart Matching</h3>
+                            <p class="text-slate-600 dark:text-slate-400">Find the perfect mentor based on your goals, industry, and specific skill requirements.</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800 p-8 rounded-2xl border border-slate-100 dark:border-slate-700 text-center shadow-sm group hover:shadow-xl dark:hover:shadow-primary/10 hover:-translate-y-2 hover:border-blue-200 dark:hover:border-primary/50 transition-all duration-300 cursor-pointer">
+                            <div class="bg-blue-100 dark:bg-blue-900/30 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-primary transition-colors duration-300">
+                                <i class="fa-solid fa-calendar-check text-2xl text-primary dark:text-blue-400 group-hover:text-white transition-colors duration-300"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-blue-400 transition-colors duration-300">Easy Scheduling</h3>
+                            <p class="text-slate-600 dark:text-slate-400">Book sessions effortlessly with our built-in calendar system that syncs across timezones.</p>
+                        </div>
+                        <div class="bg-slate-50 dark:bg-slate-800 p-8 rounded-2xl border border-slate-100 dark:border-slate-700 text-center shadow-sm group hover:shadow-xl dark:hover:shadow-primary/10 hover:-translate-y-2 hover:border-blue-200 dark:hover:border-primary/50 transition-all duration-300 cursor-pointer">
+                            <div class="bg-blue-100 dark:bg-blue-900/30 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6 group-hover:bg-primary transition-colors duration-300">
+                                <i class="fa-solid fa-bullseye text-2xl text-primary dark:text-blue-400 group-hover:text-white transition-colors duration-300"></i>
+                            </div>
+                            <h3 class="text-xl font-bold mb-3 text-slate-900 dark:text-white group-hover:text-primary dark:group-hover:text-blue-400 transition-colors duration-300">Progress Tracking</h3>
+                            <p class="text-slate-600 dark:text-slate-400">Set goals, take session notes, and watch your personal and professional development grow.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. LOGIN PAGE -->
+        <section id="login" class="page-section py-20">
+            <div class="max-w-md mx-auto bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden transition-colors duration-300">
+                <div class="p-8">
+                    <!-- Back to Home Button -->
+                    <div class="mb-4">
+                        <button onclick="navigateTo('home')" class="text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-blue-400 text-sm font-medium transition flex items-center">
+                            <i class="fa-solid fa-arrow-left mr-2"></i> Back to Home
+                        </button>
+                    </div>
+
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Welcome Back</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mt-2">Log in to your ElevateHub account</p>
+                    </div>
+                    
+                    <form onsubmit="handleLogin(event)">
+                        <!-- Role Selection -->
+                        <div class="mb-6 flex p-1 bg-slate-100 dark:bg-slate-900/50 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" id="loginStudent" name="loginRole" value="student" class="peer sr-only" checked>
+                                <div class="py-2 rounded-md text-sm font-medium peer-checked:bg-white dark:peer-checked:bg-slate-700 peer-checked:shadow-sm peer-checked:text-primary dark:peer-checked:text-white text-slate-500 dark:text-slate-400 transition">Student</div>
+                            </label>
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" id="loginMentor" name="loginRole" value="mentor" class="peer sr-only">
+                                <div class="py-2 rounded-md text-sm font-medium peer-checked:bg-white dark:peer-checked:bg-slate-700 peer-checked:shadow-sm peer-checked:text-primary dark:peer-checked:text-white text-slate-500 dark:text-slate-400 transition">Mentor</div>
+                            </label>
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" id="loginAdmin" name="loginRole" value="admin" class="peer sr-only">
+                                <div class="py-2 rounded-md text-sm font-medium peer-checked:bg-white dark:peer-checked:bg-slate-700 peer-checked:shadow-sm peer-checked:text-primary dark:peer-checked:text-white text-slate-500 dark:text-slate-400 transition">Admin</div>
+                            </label>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+                            <input type="email" required class="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary dark:text-white outline-none transition" placeholder="you@example.com">
+                        </div>
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Password</label>
+                            <input type="password" required class="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary dark:text-white outline-none transition" placeholder="••••••••">
+                        </div>
+                        <button type="submit" class="w-full bg-primary hover:bg-blue-700 text-white py-3 rounded-lg font-bold transition shadow-md hover:shadow-lg">Sign In</button>
+                    </form>
+                    
+                    <p class="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+                        Don't have an account? <button onclick="navigateTo('register')" class="text-primary dark:text-blue-400 font-bold hover:underline">Register here</button>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. REGISTER PAGE -->
+        <section id="register" class="page-section py-20">
+            <div class="max-w-md mx-auto bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-slate-100 dark:border-slate-700 overflow-hidden transition-colors duration-300">
+                <div class="p-8">
+                    <!-- Back to Home Button -->
+                    <div class="mb-4">
+                        <button onclick="navigateTo('home')" class="text-slate-500 hover:text-primary dark:text-slate-400 dark:hover:text-blue-400 text-sm font-medium transition flex items-center">
+                            <i class="fa-solid fa-arrow-left mr-2"></i> Back to Home
+                        </button>
+                    </div>
+
+                    <div class="text-center mb-8">
+                        <h2 class="text-2xl font-bold text-slate-900 dark:text-white">Create an Account</h2>
+                        <p class="text-slate-500 dark:text-slate-400 mt-2">Join ElevateHub to start your journey</p>
+                    </div>
+                    
+                    <form onsubmit="handleRegister(event)">
+                        <!-- Role Selection -->
+                        <div class="mb-6 flex p-1 bg-slate-100 dark:bg-slate-900/50 rounded-lg border border-slate-200 dark:border-slate-700">
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" name="regRole" value="student" class="peer sr-only" checked onchange="toggleRegFields()">
+                                <div class="py-2 rounded-md text-sm font-medium peer-checked:bg-white dark:peer-checked:bg-slate-700 peer-checked:shadow-sm peer-checked:text-primary dark:peer-checked:text-white text-slate-500 dark:text-slate-400 transition">I am a Student</div>
+                            </label>
+                            <label class="flex-1 text-center cursor-pointer">
+                                <input type="radio" name="regRole" value="mentor" class="peer sr-only" onchange="toggleRegFields()">
+                                <div class="py-2 rounded-md text-sm font-medium peer-checked:bg-white dark:peer-checked:bg-slate-700 peer-checked:shadow-sm peer-checked:text-primary dark:peer-checked:text-white text-slate-500 dark:text-slate-400 transition">I am a Mentor</div>
+                            </label>
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Full Name</label>
+                            <input type="text" required class="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary dark:text-white outline-none transition" placeholder="John Doe">
+                        </div>
+                        <div class="mb-4">
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Email Address</label>
+                            <input type="email" required class="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary dark:text-white outline-none transition" placeholder="you@example.com">
+                        </div>
+                        
+                        <!-- Dynamic Student Fields -->
+                        <div id="student-fields" class="mb-4">
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Skill you want to learn</label>
+                            <select id="regStudentSkill" class="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary dark:text-white outline-none transition">
+                                <option value="React & Frontend">React & Frontend</option>
+                                <option value="Python & Backend">Python & Backend</option>
+                                <option value="Leadership & Agile">Leadership & Agile</option>
+                                <option value="UX/UI Design">UX/UI Design</option>
+                                <option value="Data Science">Data Science</option>
+                            </select>
+                        </div>
+
+                        <!-- Dynamic Mentor Fields -->
+                        <div id="mentor-fields" class="mb-4 hidden">
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-2">Your Expertise (Select top skills)</label>
+                            <div class="grid grid-cols-2 gap-3 bg-slate-50 dark:bg-slate-900/50 p-3 rounded-lg border border-slate-200 dark:border-slate-700">
+                                <label class="flex items-center space-x-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer"><input type="checkbox" value="React" class="w-4 h-4 text-primary bg-white dark:bg-slate-800 rounded border-slate-300 dark:border-slate-600 focus:ring-primary accent-primary"> <span>React / UI</span></label>
+                                <label class="flex items-center space-x-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer"><input type="checkbox" value="Python" class="w-4 h-4 text-primary bg-white dark:bg-slate-800 rounded border-slate-300 dark:border-slate-600 focus:ring-primary accent-primary"> <span>Python</span></label>
+                                <label class="flex items-center space-x-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer"><input type="checkbox" value="Leadership" class="w-4 h-4 text-primary bg-white dark:bg-slate-800 rounded border-slate-300 dark:border-slate-600 focus:ring-primary accent-primary"> <span>Leadership</span></label>
+                                <label class="flex items-center space-x-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer"><input type="checkbox" value="Data Science" class="w-4 h-4 text-primary bg-white dark:bg-slate-800 rounded border-slate-300 dark:border-slate-600 focus:ring-primary accent-primary"> <span>Data Science</span></label>
+                                <label class="flex items-center space-x-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer"><input type="checkbox" value="UX/UI" class="w-4 h-4 text-primary bg-white dark:bg-slate-800 rounded border-slate-300 dark:border-slate-600 focus:ring-primary accent-primary"> <span>UX/UI Design</span></label>
+                                <label class="flex items-center space-x-2 text-sm text-slate-700 dark:text-slate-300 cursor-pointer"><input type="checkbox" value="Agile" class="w-4 h-4 text-primary bg-white dark:bg-slate-800 rounded border-slate-300 dark:border-slate-600 focus:ring-primary accent-primary"> <span>Agile/Scrum</span></label>
+                            </div>
+                        </div>
+
+                        <div class="mb-6">
+                            <label class="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Password</label>
+                            <input type="password" required class="w-full px-4 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-600 rounded-lg focus:ring-2 focus:ring-primary focus:border-primary dark:text-white outline-none transition" placeholder="Create a strong password">
+                        </div>
+                        <button type="submit" class="w-full bg-secondary hover:bg-indigo-700 text-white py-3 rounded-lg font-bold transition shadow-md hover:shadow-lg hover:shadow-indigo-500/30">Create Account</button>
+                    </form>
+                    
+                    <p class="mt-6 text-center text-sm text-slate-600 dark:text-slate-400">
+                        Already have an account? <button onclick="navigateTo('login')" class="text-primary dark:text-blue-400 font-bold hover:underline">Log in</button>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4. STUDENT DASHBOARD -->
+        <section id="dashboard" class="page-section py-10 bg-slate-50 dark:bg-[#0f172a] min-h-screen transition-colors duration-300">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Dashboard Header -->
+                <div class="mb-8 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Student Dashboard</h1>
+                        <p class="text-slate-600 dark:text-slate-400 mt-1">Manage your mentorship journey</p>
+                    </div>
+                    <button class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 px-4 py-2 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition shadow-sm">
+                        <i class="fa-solid fa-user-pen mr-2"></i>Edit Profile
+                    </button>
+                </div>
+
+                <!-- Dashboard Grid Layout -->
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    
+                    <!-- LEFT COLUMN: Available Mentors -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 transition-colors duration-300">
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">Find a Mentor</h2>
+                            
+                            <!-- Search Bar -->
+                            <div class="relative mb-6">
+                                <input type="text" id="mentor-search" placeholder="Search by skill (e.g., Python, Marketing, Leadership)" class="w-full pl-10 pr-4 py-3 bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-700 rounded-lg focus:outline-none focus:ring-2 focus:ring-primary focus:border-transparent dark:text-white transition">
+                                <i class="fa-solid fa-magnifying-glass absolute left-4 top-3.5 text-slate-400 dark:text-slate-500"></i>
+                            </div>
+
+                            <!-- Mentors List (Simulated Data) -->
+                            <div class="space-y-4" id="mentors-list">
+                                <!-- Mentor Card 1 -->
+                                <div id="mentor-card-1" class="flex flex-col sm:flex-row items-center justify-between p-4 border border-slate-100 dark:border-slate-700/50 rounded-xl hover:shadow-md dark:hover:shadow-black/20 hover:border-blue-200 dark:hover:border-blue-900 transition bg-slate-50/50 dark:bg-slate-900/20">
+                                    <div class="flex items-center mb-4 sm:mb-0">
+                                        <img src="https://ui-avatars.com/api/?name=Sarah+Smith&background=random" class="w-12 h-12 rounded-full mr-4" alt="Mentor">
+                                        <div>
+                                            <h3 class="font-bold text-slate-900 dark:text-white">Sarah Smith</h3>
+                                            <p class="text-sm text-primary dark:text-blue-400 font-medium">Senior Software Engineer & Tech Lead</p>
+                                            <div class="flex gap-2 mt-1">
+                                                <span class="text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded">React</span>
+                                                <span class="text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded">Node.js</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button onclick="openBookingModal('Sarah Smith', 'mentor-card-1')" class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:shadow-primary/30 w-full sm:w-auto">
+                                        Book Session
+                                    </button>
+                                </div>
+
+                                <!-- Mentor Card 2 -->
+                                <div id="mentor-card-2" class="flex flex-col sm:flex-row items-center justify-between p-4 border border-slate-100 dark:border-slate-700/50 rounded-xl hover:shadow-md dark:hover:shadow-black/20 hover:border-blue-200 dark:hover:border-blue-900 transition bg-slate-50/50 dark:bg-slate-900/20">
+                                    <div class="flex items-center mb-4 sm:mb-0">
+                                        <img src="https://ui-avatars.com/api/?name=David+Chen&background=random" class="w-12 h-12 rounded-full mr-4" alt="Mentor">
+                                        <div>
+                                            <h3 class="font-bold text-slate-900 dark:text-white">David Chen</h3>
+                                            <p class="text-sm text-primary dark:text-blue-400 font-medium">Senior Product Manager & Agile Coach</p>
+                                            <div class="flex gap-2 mt-1">
+                                                <span class="text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded">Leadership</span>
+                                                <span class="text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded">Agile</span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <button onclick="openBookingModal('David Chen', 'mentor-card-2')" class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:shadow-primary/30 w-full sm:w-auto">
+                                        Book Session
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: My Sessions & Progress -->
+                    <div class="space-y-6">
+                        
+                        <!-- Registered Sessions Widget -->
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 transition-colors duration-300">
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">My Sessions</h2>
+                            
+                            <div id="sessions-list" class="space-y-4">
+                                <!-- Existing Session -->
+                                <div class="p-3 border-l-4 border-primary bg-blue-50/50 dark:bg-blue-900/20 rounded-r-lg">
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">Upcoming</p>
+                                    <h4 class="font-bold text-slate-900 dark:text-white">Anita Patel</h4>
+                                    <div class="flex items-center text-sm text-slate-600 dark:text-slate-400 mt-1">
+                                        <i class="fa-regular fa-calendar mr-2"></i> Feb 27, 2026
+                                    </div>
+                                    <div class="flex items-center text-sm text-slate-600 dark:text-slate-400 mt-1">
+                                        <i class="fa-regular fa-clock mr-2"></i> 10:00 AM (IST)
+                                    </div>
+                                    <button class="mt-3 w-full border border-primary text-primary hover:bg-blue-50 dark:hover:bg-blue-900/30 dark:text-blue-400 py-1.5 rounded text-sm font-medium transition">Join Meeting</button>
+                                </div>
+                            </div>
+                            <!-- Fallback if empty -->
+                            <div id="empty-sessions" class="hidden text-center py-6 text-slate-500 dark:text-slate-400">
+                                <i class="fa-regular fa-calendar-xmark text-3xl mb-2 text-slate-300 dark:text-slate-600"></i>
+                                <p class="text-sm">No sessions booked yet.</p>
+                            </div>
+                        </div>
+
+                        <!-- Progress Widget -->
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 transition-colors duration-300">
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">My Progress</h2>
+                            <div id="progress-widget-content">
+                                <div class="mb-4">
+                                    <div class="flex justify-between text-sm mb-1">
+                                        <span class="font-medium text-slate-700 dark:text-slate-300">Mentorship Roadmap</span>
+                                        <span class="text-primary dark:text-blue-400 font-bold">40%</span>
+                                    </div>
+                                    <div class="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2.5">
+                                        <div class="bg-primary h-2.5 rounded-full" style="width: 40%"></div>
+                                    </div>
+                                </div>
+                                <ul class="text-sm text-slate-600 dark:text-slate-400 space-y-2">
+                                    <li><i class="fa-solid fa-check text-green-500 mr-2"></i> Completed Resume Review Session</li>
+                                    <li><i class="fa-regular fa-circle text-slate-300 dark:text-slate-600 mr-2"></i> Schedule Technical Mock Interview</li>
+                                </ul>
+                            </div>
+                            <!-- Fallback if empty -->
+                            <div id="empty-progress" class="hidden text-center py-4 text-slate-500 dark:text-slate-400">
+                                <i class="fa-solid fa-seedling text-3xl mb-2 text-slate-300 dark:text-slate-600"></i>
+                                <p class="text-sm mt-2">Your mentorship journey begins here. Book a session to get started!</p>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 4.5. MENTOR DASHBOARD -->
+        <section id="mentor-dashboard" class="page-section py-10 bg-slate-50 dark:bg-[#0f172a] min-h-screen transition-colors duration-300">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Dashboard Header -->
+                <div class="mb-8 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Mentor Dashboard</h1>
+                        <p class="text-slate-600 dark:text-slate-400 mt-1">Manage your mentees and coaching schedule</p>
+                    </div>
+                    <div class="bg-indigo-100 dark:bg-indigo-900/50 text-secondary dark:text-indigo-300 px-4 py-2 rounded-lg font-bold border border-indigo-200 dark:border-indigo-700 shadow-sm">
+                        Mentor Mode
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- LEFT COLUMN: Requests & Mentees -->
+                    <div class="lg:col-span-2 space-y-6">
+                        <!-- Session Requests -->
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 transition-colors duration-300">
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">Session Requests</h2>
+                            <div class="space-y-4" id="mentor-requests-list">
+                                <div id="req-alex-johnson" class="flex flex-col sm:flex-row items-center justify-between p-4 border border-orange-200 dark:border-orange-900/50 bg-orange-50/50 dark:bg-orange-900/10 rounded-xl transition">
+                                    <div class="flex items-center mb-4 sm:mb-0">
+                                        <div class="h-10 w-10 rounded-full bg-orange-200 dark:bg-orange-900/50 text-orange-700 dark:text-orange-400 flex items-center justify-center font-bold mr-4 shadow-sm">AJ</div>
+                                        <div>
+                                            <h3 class="font-bold text-slate-900 dark:text-white">Alex Johnson</h3>
+                                            <p class="text-sm text-slate-600 dark:text-slate-400">Requested: Mar 3, 2026 at 02:00 PM</p>
+                                            <p class="text-xs text-slate-500 dark:text-slate-500 mt-1">Topic: Technical Interview Prep</p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2 w-full sm:w-auto">
+                                        <button onclick="handleSessionRequest('Alex Johnson', 'decline', 'Mar 3, 2026', '02:00 PM', 'req-alex-johnson')" class="flex-1 sm:flex-none border border-red-200 dark:border-red-900/50 text-red-600 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 px-3 py-2 rounded-lg text-sm font-medium transition">Decline</button>
+                                        <button onclick="handleSessionRequest('Alex Johnson', 'accept', 'Mar 3, 2026', '02:00 PM', 'req-alex-johnson')" class="flex-1 sm:flex-none bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:shadow-primary/30">Accept</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT COLUMN: Upcoming -->
+                    <div class="space-y-6">
+                        <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 transition-colors duration-300">
+                            <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">My Schedule</h2>
+                            <div id="mentor-schedule-list" class="space-y-4">
+                                <div class="p-3 border-l-4 border-primary bg-blue-50/50 dark:bg-blue-900/20 rounded-r-lg">
+                                    <p class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">Today (Feb 20, 2026)</p>
+                                    <h4 class="font-bold text-slate-900 dark:text-white">Priya Patel</h4>
+                                    <div class="flex items-center text-sm text-slate-600 dark:text-slate-400 mt-1">
+                                        <i class="fa-regular fa-clock mr-2"></i> 04:00 PM (IST)
+                                    </div>
+                                    <button class="mt-3 w-full border border-primary text-primary dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 py-1.5 rounded text-sm font-medium transition">Start Meeting</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. ADMIN DASHBOARD -->
+        <section id="admin-dashboard" class="page-section py-10 bg-slate-50 dark:bg-[#0f172a] min-h-screen transition-colors duration-300">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                
+                <!-- Admin Header -->
+                <div class="mb-8 flex justify-between items-center">
+                    <div>
+                        <h1 class="text-3xl font-bold text-slate-900 dark:text-white">Admin Control Center</h1>
+                        <p class="text-slate-600 dark:text-slate-400 mt-1">Platform overview, matching, and progress tracking</p>
+                    </div>
+                    <div class="bg-indigo-100 dark:bg-indigo-900/50 text-secondary dark:text-indigo-300 px-4 py-2 rounded-lg font-bold border border-indigo-200 dark:border-indigo-700 shadow-sm">
+                        Admin Mode
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    
+                    <!-- Stats Widget -->
+                    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 transition-colors duration-300">
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">Platform Stats</h2>
+                        <div class="space-y-3">
+                            <div class="flex justify-between items-center p-3 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                                <span class="text-slate-700 dark:text-slate-300 font-medium">Total Mentees</span>
+                                <span class="font-bold text-primary dark:text-blue-400 text-lg">142</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-indigo-50 dark:bg-indigo-900/20 rounded-lg">
+                                <span class="text-slate-700 dark:text-slate-300 font-medium">Total Mentors</span>
+                                <span class="font-bold text-secondary dark:text-indigo-400 text-lg">48</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 bg-green-50 dark:bg-green-900/20 rounded-lg">
+                                <span class="text-slate-700 dark:text-slate-300 font-medium">Active Sessions</span>
+                                <span class="font-bold text-green-600 dark:text-green-400 text-lg">24</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mentor Applications (Replaced Matching) -->
+                    <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-2xl shadow-sm border border-slate-200 dark:border-slate-700 p-6 transition-colors duration-300">
+                        <h2 class="text-xl font-bold text-slate-900 dark:text-white mb-4 border-b border-slate-100 dark:border-slate-700 pb-2">Pending Mentor Applications</h2>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm text-slate-600 dark:text-slate-400">
+                                <thead class="text-xs text-slate-700 dark:text-slate-300 uppercase bg-slate-100 dark:bg-slate-700/50 rounded-lg">
+                                    <tr>
+                                        <th class="px-4 py-3 rounded-tl-lg">Applicant Name</th>
+                                        <th class="px-4 py-3">Expertise / Skills</th>
+                                        <th class="px-4 py-3">Applied On</th>
+                                        <th class="px-4 py-3 rounded-tr-lg">Action</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr id="app-michael" class="border-b border-slate-50 dark:border-slate-700/50 hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center">
+                                                <div class="h-8 w-8 rounded-full bg-indigo-100 dark:bg-indigo-900/50 text-secondary dark:text-indigo-300 flex items-center justify-center font-bold mr-3 text-xs shadow-sm">MC</div>
+                                                <span class="font-medium text-slate-900 dark:text-white">Michael Chang</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <div class="flex flex-wrap gap-1">
+                                                <span class="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded">UX/UI</span>
+                                                <span class="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded">Figma</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-4 text-xs">Feb 20, 2026</td>
+                                        <td class="px-4 py-4">
+                                            <div class="flex gap-2">
+                                                <button class="bg-slate-100 dark:bg-slate-700 hover:bg-red-50 dark:hover:bg-red-900/50 text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 px-2 py-1.5 rounded text-xs font-bold transition" onclick="handleMentorApproval('Michael Chang', 'reject', 'app-michael')" title="Reject"><i class="fa-solid fa-xmark"></i></button>
+                                                <button class="bg-primary hover:bg-blue-700 text-white px-3 py-1.5 rounded text-xs font-bold transition shadow-sm hover:shadow-primary/30" onclick="handleMentorApproval('Michael Chang', 'approve', 'app-michael')">Approve</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <tr id="app-elena" class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition">
+                                        <td class="px-4 py-4">
+                                            <div class="flex items-center">
+                                                <div class="h-8 w-8 rounded-full bg-teal-100 dark:bg-teal-900/50 text-teal-700 dark:text-teal-400 flex items-center justify-center font-bold mr-3 text-xs shadow-sm">ER</div>
+                                                <span class="font-medium text-slate-900 dark:text-white">Elena Rodriguez</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-4">
+                                            <div class="flex flex-wrap gap-1">
+                                                <span class="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded">Data Science</span>
+                                                <span class="text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded">Python</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-4 py-4 text-xs">Feb 19, 2026</td>
+                                        <td class="px-4 py-4">
+                                            <div class="flex gap-2">
+                                                <button class="bg-slate-100 dark:bg-slate-700 hover:bg-red-50 dark:hover:bg-red-900/50 text-slate-600 dark:text-slate-300 hover:text-red-600 dark:hover:text-red-400 px-2 py-1.5 rounded text-xs font-bold transition" onclick="handleMentorApproval('Elena Rodriguez', 'reject', 'app-elena')" title="Reject"><i class="fa-solid fa-xmark"></i></button>
+                                                <button class="bg-primary hover:bg-blue-700 text-white px-3 py-1.5 rounded text-xs font-bold transition shadow-sm hover:shadow-primary/30" onclick="handleMentorApproval('Elena Rodriguez', 'approve', 'app-elena')">Approve</button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-900 text-slate-400 py-8 border-t border-slate-800 transition-colors duration-300">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p>&copy; 2026 ElevateHub Mentorship Platform. All rights reserved.</p>
+            <p class="text-sm mt-2">FSAD-PS46 Project</p>
+        </div>
+    </footer>
+
+    <!-- MODAL OVERLAY -->
+    <div id="modal-overlay" class="fixed inset-0 bg-slate-900/60 dark:bg-black/80 z-[100] hidden flex items-center justify-center backdrop-blur-sm transition-opacity">
+        <div id="modal-content" class="bg-white dark:bg-slate-800 rounded-2xl shadow-xl border border-transparent dark:border-slate-700 max-w-md w-full mx-4 p-6 transform scale-95 transition-all duration-300">
+            <!-- Content injected via JS -->
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT FOR PAGE NAVIGATION AND LOGIC -->
+    <script>
+        // State management
+        let isLoggedIn = false;
+        let currentUserRole = ''; // 'student', 'mentor', or 'admin'
+
+        // Theme Toggle Functionality
+        function toggleDarkMode() {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.theme = 'light';
+                document.getElementById('theme-icon').classList.replace('fa-sun', 'fa-moon');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.theme = 'dark';
+                document.getElementById('theme-icon').classList.replace('fa-moon', 'fa-sun');
+            }
+        }
+
+        // Set initial icon correctly
+        document.addEventListener('DOMContentLoaded', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.getElementById('theme-icon').classList.replace('fa-moon', 'fa-sun');
+            }
+        });
+
+        // Modal Functions
+        function showModal(htmlContent) {
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            content.innerHTML = htmlContent;
+            overlay.classList.remove('hidden');
+            setTimeout(() => {
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeModal() {
+            const overlay = document.getElementById('modal-overlay');
+            const content = document.getElementById('modal-content');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => overlay.classList.add('hidden'), 200);
+        }
+
+        // Function to hide all pages and show the target page
+        function navigateTo(pageId) {
+            // Security check: Don't let guests see the dashboards
+            if ((pageId === 'dashboard' || pageId === 'admin-dashboard' || pageId === 'mentor-dashboard') && !isLoggedIn) {
+                showModal(`
+                    <div class="text-center py-4">
+                        <i class="fa-solid fa-lock text-slate-300 dark:text-slate-600 text-4xl mb-4"></i>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Authentication Required</h3>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6">Please log in to view this page.</p>
+                        <button onclick="closeModal(); navigateTo('login')" class="w-full bg-primary text-white py-2 rounded-lg font-medium hover:bg-blue-700 shadow-sm">Go to Login</button>
+                    </div>
+                `);
+                return; // Critical fix: stops execution so pages don't overlap
+            }
+
+            // Hide all sections
+            document.querySelectorAll('.page-section').forEach(el => {
+                el.classList.remove('active');
+            });
+            
+            // Show target section
+            document.getElementById(pageId).classList.add('active');
+            
+            // Scroll to top
+            window.scrollTo(0, 0);
+        }
+
+        // Helper function for the navbar "Dashboard" button
+        function navigateToUserDashboard() {
+            if (currentUserRole === 'admin') {
+                navigateTo('admin-dashboard');
+            } else if (currentUserRole === 'mentor') {
+                navigateTo('mentor-dashboard');
+            } else {
+                navigateTo('dashboard');
+            }
+        }
+
+        // Toggle Registration Form Fields based on Role
+        function toggleRegFields() {
+            const isMentor = document.querySelector('input[name="regRole"][value="mentor"]').checked;
+            document.getElementById('student-fields').classList.toggle('hidden', isMentor);
+            document.getElementById('mentor-fields').classList.toggle('hidden', !isMentor);
+        }
+
+        // Handle Login Submission
+        function handleLogin(event) {
+            event.preventDefault(); // Prevent form from reloading page
+            
+            isLoggedIn = true;
+            
+            // Update Navigation Bar UI
+            document.getElementById('nav-guest').classList.add('hidden');
+            document.getElementById('nav-user').classList.remove('hidden');
+            
+            // Route based on role selection
+            const isAdmin = document.getElementById('loginAdmin').checked;
+            const isMentor = document.getElementById('loginMentor') ? document.getElementById('loginMentor').checked : false;
+            
+            if (isAdmin) {
+                currentUserRole = 'admin';
+                navigateTo('admin-dashboard');
+            } else if (isMentor) {
+                currentUserRole = 'mentor';
+                navigateTo('mentor-dashboard');
+            } else {
+                currentUserRole = 'student';
+                navigateTo('dashboard'); 
+            }
+        }
+
+        // Handle Registration Submission
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            // Determine role from register form
+            const regRole = document.querySelector('input[name="regRole"]:checked').value;
+            
+            if(regRole === 'mentor') {
+                // Show soft pending approval modal with pulse animation
+                showModal(`
+                    <div class="text-center py-6">
+                        <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-indigo-50 dark:bg-indigo-900/30 mb-6 relative">
+                            <i class="fa-solid fa-hourglass-half text-secondary dark:text-indigo-400 text-3xl animate-pulse z-10"></i>
+                            <div class="absolute inset-0 rounded-full border-4 border-indigo-100 dark:border-indigo-800 animate-ping opacity-75"></div>
+                        </div>
+                        <h3 class="text-2xl font-bold text-slate-900 dark:text-white mb-3">Application Received</h3>
+                        <p class="text-slate-600 dark:text-slate-400 mb-8 leading-relaxed">Thank you for applying to be a mentor at ElevateHub!<br>Your application is currently <span class="font-semibold text-secondary dark:text-indigo-400">pending admin approval</span>. We will notify you via email once your account is activated.</p>
+                        <button onclick="closeModal(); navigateTo('home')" class="w-full px-4 py-3 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 rounded-xl font-bold hover:bg-slate-200 dark:hover:bg-slate-600 transition">Return to Home</button>
+                    </div>
+                `);
+            } else {
+                // Auto-login for student
+                isLoggedIn = true; 
+                currentUserRole = 'student'; 
+                
+                // Get the skill they are interested in learning
+                const interestedSkill = document.getElementById('regStudentSkill').value;
+                
+                // Clear the dashboard for a new registered user and inject their interest
+                clearStudentDashboard(interestedSkill);
+
+                document.getElementById('nav-guest').classList.add('hidden');
+                document.getElementById('nav-user').classList.remove('hidden');
+                
+                navigateTo('dashboard');
+            }
+        }
+
+        // Clears the dummy data for a newly registered student
+        function clearStudentDashboard(interestedSkill = '') {
+            // Clear sessions
+            document.getElementById('sessions-list').innerHTML = '';
+            document.getElementById('empty-sessions').classList.remove('hidden');
+
+            // Clear progress
+            document.getElementById('progress-widget-content').classList.add('hidden');
+            document.getElementById('empty-progress').classList.remove('hidden');
+            
+            // Pre-fill the search bar with their selected interest
+            const searchBar = document.getElementById('mentor-search');
+            if (searchBar) {
+                searchBar.value = interestedSkill;
+            }
+        }
+
+        // Handle Logout
+        function logout() {
+            isLoggedIn = false;
+            currentUserRole = '';
+            
+            // Reset Navigation Bar UI
+            document.getElementById('nav-user').classList.add('hidden');
+            document.getElementById('nav-guest').classList.remove('hidden');
+            
+            navigateTo('home');
+        }
+
+        let currentBookingCardId = null; // Store the ID of the card being booked
+
+        // Open booking modal
+        function openBookingModal(mentorName, cardId = null) {
+            currentBookingCardId = cardId;
+            // Calculate a date 7 days from now dynamically
+            const today = new Date();
+            const nextWeek = new Date(today);
+            nextWeek.setDate(nextWeek.getDate() + 7);
+            const minDateStr = nextWeek.toISOString().split('T')[0]; // Format: YYYY-MM-DD
+
+            const modalHTML = `
+                <div class="text-center">
+                    <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-blue-100 dark:bg-blue-900/30 mb-4 shadow-inner">
+                        <i class="fa-regular fa-calendar-plus text-primary dark:text-blue-400 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-900 dark:text-white mb-2">Book Session</h3>
+                    <p class="text-sm text-slate-500 dark:text-slate-400 mb-4">Select your preferred time with ${mentorName}.</p>
+                    <div class="space-y-3 mb-6">
+                        <input type="date" id="book-date" min="${minDateStr}" value="${minDateStr}" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg outline-none focus:border-primary dark:text-white transition">
+                        <select id="book-time" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-300 dark:border-slate-600 rounded-lg outline-none focus:border-primary dark:text-white transition">
+                            <option value="10:00 AM">10:00 AM</option>
+                            <option value="02:00 PM">02:00 PM</option>
+                            <option value="04:00 PM">04:00 PM</option>
+                        </select>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="closeModal()" class="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition">Cancel</button>
+                        <button onclick="confirmBooking('${mentorName}')" class="flex-1 px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-blue-700 transition shadow-sm hover:shadow-primary/30">Confirm</button>
+                    </div>
+                </div>
+            `;
+            showModal(modalHTML);
+        }
+
+        // Confirm booking and show success
+        function confirmBooking(mentorName) {
+            const dateVal = document.getElementById('book-date').value;
+            const timeVal = document.getElementById('book-time').value;
+            
+            if(!dateVal) {
+                alert("Please select a date.");
+                return;
+            }
+            
+            const formattedDate = new Date(dateVal).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+
+            // Replace the mentor card with a new one
+            if (currentBookingCardId) {
+                const oldCard = document.getElementById(currentBookingCardId);
+                if (oldCard) {
+                    oldCard.remove();
+                    
+                    // Generate a new random mentor to replace the booked one
+                    const randomId = 'mentor-' + Math.floor(Math.random() * 10000);
+                    const newMentors = [
+                        { name: "James Wilson", role: "Lead Data Scientist", tags: ["Python", "Machine Learning"] },
+                        { name: "Emily Davis", role: "UX Director", tags: ["UX/UI", "Figma"] },
+                        { name: "Marcus Johnson", role: "Frontend Architect", tags: ["React", "Vue"] }
+                    ];
+                    const newMentor = newMentors[Math.floor(Math.random() * newMentors.length)];
+                    
+                    const newCardHTML = `
+                        <div id="${randomId}" class="flex flex-col sm:flex-row items-center justify-between p-4 border border-slate-100 dark:border-slate-700/50 rounded-xl hover:shadow-md dark:hover:shadow-black/20 hover:border-blue-200 dark:hover:border-blue-900 transition bg-slate-50/50 dark:bg-slate-900/20 animate-[fadeIn_0.5s_ease-out]">
+                            <div class="flex items-center mb-4 sm:mb-0">
+                                <img src="https://ui-avatars.com/api/?name=${newMentor.name.replace(' ', '+')}&background=random" class="w-12 h-12 rounded-full mr-4" alt="Mentor">
+                                <div>
+                                    <h3 class="font-bold text-slate-900 dark:text-white">${newMentor.name}</h3>
+                                    <p class="text-sm text-primary dark:text-blue-400 font-medium">${newMentor.role}</p>
+                                    <div class="flex gap-2 mt-1">
+                                        ${newMentor.tags.map(tag => `<span class="text-xs bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-1 rounded">${tag}</span>`).join('')}
+                                    </div>
+                                </div>
+                            </div>
+                            <button onclick="openBookingModal('${newMentor.name}', '${randomId}')" class="bg-primary hover:bg-blue-700 text-white px-4 py-2 rounded-lg text-sm font-medium transition shadow-sm hover:shadow-primary/30 w-full sm:w-auto">
+                                Book Session
+                            </button>
+                        </div>
+                    `;
+                    document.getElementById('mentors-list').insertAdjacentHTML('beforeend', newCardHTML);
+                }
+            }
+
+            // Add to session list
+            const sessionList = document.getElementById('sessions-list');
+            const newSessionHTML = `
+                <div class="p-3 border-l-4 border-green-500 bg-green-50/50 dark:bg-green-900/20 rounded-r-lg mt-4 animate-pulse">
+                    <p class="text-xs text-slate-500 dark:text-slate-400 font-bold uppercase mb-1">Pending Approval</p>
+                    <h4 class="font-bold text-slate-900 dark:text-white">${mentorName}</h4>
+                    <div class="flex items-center text-sm text-slate-600 dark:text-slate-400 mt-1">
+                        <i class="fa-regular fa-calendar mr-2"></i> ${formattedDate}
+                    </div>
+                    <div class="flex items-center text-sm text-slate-600 dark:text-slate-400 mt-1">
+                        <i class="fa-regular fa-clock mr-2"></i> ${timeVal} (IST)
+                    </div>
+                </div>
+            `;
+            
+            // If the empty state is showing, hide it before adding the new session
+            document.getElementById('empty-sessions').classList.add('hidden');
+            sessionList.innerHTML = newSessionHTML + sessionList.innerHTML;
+
+            // Show success popup
+            showModal(`
+                <div class="text-center py-4">
+                    <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 dark:bg-green-900/30 mb-4 shadow-inner">
+                        <i class="fa-solid fa-check text-green-500 dark:text-green-400 text-2xl"></i>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Request Sent!</h3>
+                    <p class="text-slate-600 dark:text-slate-400 mb-6">Your session request has been sent to <strong>${mentorName}</strong> for <br><span class="font-medium text-slate-900 dark:text-white">${formattedDate} at ${timeVal}</span>.</p>
+                    <button onclick="closeModal()" class="w-full px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-blue-700 transition shadow-sm hover:shadow-primary/30">Awesome!</button>
+                </div>
+            `);
+        }
+
+        // Mentor action popup
+        function handleSessionRequest(menteeName, action, dateStr, timeStr, reqCardId) {
+            if(action === 'accept') {
+                // Remove from pending list
+                const reqCard = document.getElementById(reqCardId);
+                if (reqCard) reqCard.remove();
+
+                // Add to My Schedule list
+                const scheduleList = document.getElementById('mentor-schedule-list');
+                const newScheduleHTML = `
+                    <div class="p-3 border-l-4 border-green-500 bg-green-50/50 dark:bg-green-900/20 rounded-r-lg mt-4 animate-pulse">
+                        <p class="text-xs text-green-600 dark:text-green-400 font-bold uppercase mb-1">Upcoming (Accepted)</p>
+                        <h4 class="font-bold text-slate-900 dark:text-white">${menteeName}</h4>
+                        <div class="flex items-center text-sm text-slate-600 dark:text-slate-400 mt-1">
+                            <i class="fa-regular fa-calendar mr-2"></i> ${dateStr}
+                        </div>
+                        <div class="flex items-center text-sm text-slate-600 dark:text-slate-400 mt-1">
+                            <i class="fa-regular fa-clock mr-2"></i> ${timeStr} (IST)
+                        </div>
+                        <button class="mt-3 w-full border border-primary text-primary dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900/30 py-1.5 rounded text-sm font-medium transition">Generate Meeting Link</button>
+                    </div>
+                `;
+                scheduleList.innerHTML = newScheduleHTML + scheduleList.innerHTML;
+
+                showModal(`
+                    <div class="text-center py-4">
+                        <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-blue-100 dark:bg-blue-900/30 mb-4 shadow-inner">
+                            <i class="fa-solid fa-handshake text-primary dark:text-blue-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Session Accepted</h3>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6">You have successfully accepted the session with <strong>${menteeName}</strong>.</p>
+                        <button onclick="closeModal()" class="w-full px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-blue-700 transition shadow-sm hover:shadow-primary/30">Continue</button>
+                    </div>
+                `);
+            } else {
+                showModal(`
+                    <div class="text-center py-4">
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Decline Request?</h3>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6">Are you sure you want to decline this session with <strong>${menteeName}</strong>?</p>
+                        <div class="flex gap-3">
+                            <button onclick="closeModal()" class="flex-1 px-4 py-2 border border-slate-300 dark:border-slate-600 rounded-lg text-slate-700 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-700 transition">Cancel</button>
+                            <button onclick="closeModal(); document.getElementById('${reqCardId}').remove();" class="flex-1 px-4 py-2 bg-red-500 text-white rounded-lg font-medium hover:bg-red-600 transition shadow-sm">Yes, Decline</button>
+                        </div>
+                    </div>
+                `);
+            }
+        }
+
+        // Admin Mentor Approval action
+        function handleMentorApproval(mentorName, action, rowId) {
+            // Remove the row from the table
+            const row = document.getElementById(rowId);
+            if (row) row.remove();
+
+            if (action === 'approve') {
+                showModal(`
+                    <div class="text-center py-4">
+                        <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-green-100 dark:bg-green-900/30 mb-4 shadow-inner">
+                            <i class="fa-solid fa-user-check text-green-500 dark:text-green-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Mentor Approved</h3>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6"><strong>${mentorName}</strong> has been approved as a mentor. An activation email has been sent to them.</p>
+                        <button onclick="closeModal()" class="w-full px-4 py-2 bg-primary text-white rounded-lg font-medium hover:bg-blue-700 transition shadow-sm hover:shadow-primary/30">Done</button>
+                    </div>
+                `);
+            } else {
+                showModal(`
+                    <div class="text-center py-4">
+                        <div class="mx-auto flex items-center justify-center h-16 w-16 rounded-full bg-slate-100 dark:bg-slate-700 mb-4 shadow-inner">
+                            <i class="fa-solid fa-user-xmark text-slate-500 dark:text-slate-400 text-2xl"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-slate-900 dark:text-white mb-2">Application Rejected</h3>
+                        <p class="text-slate-600 dark:text-slate-400 mb-6"><strong>${mentorName}</strong>'s application has been rejected.</p>
+                        <button onclick="closeModal()" class="w-full px-4 py-2 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg font-medium hover:bg-slate-300 dark:hover:bg-slate-600 transition">Close</button>
+                    </div>
+                `);
+            }
+        }
+    </script>
+</body>
+</html>
